@@ -23,8 +23,6 @@
 
 ---
 
----
-
 ## 📸 At a glance (measured charts)
 
 | Startup chain | Segment pre-warm |
