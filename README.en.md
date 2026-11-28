@@ -1,188 +1,173 @@
 # fnmedia-ext Turbo
 
-> ## ⚠️ Important: use v1.0.1 (fixes "sources not loading")
+> ## ⚠️ Important: use **v1.1.0** (rebased on official **1.4.0** full build)
 >
-> The **v1.0.0 package was a "public" build**: in `features.py`, `DDUO`/`CATVOD`/`DRPY`/`GUARD`
-> are all `False` and the corresponding modules were stripped at packaging time. That removes
-> some online source parsers, resulting in **no takeover / API unavailable / sources not loading**.
+> v1.1.0 moves the base from official **0.2.39** all the way to **1.4.0**, with 13 groups of
+> measured fixes baked into the source (netdisk line, first-open of title folders, segment
+> pre-warm, search relevance, season/episode play buttons, ad skipping, source domains …).
+> **Install and go — no patch scripts needed.**
 >
-> **v1.0.1 is rebuilt from the official full v0.2.39 build** with every feature flag kept, and
-> all optimizations baked into the source (no post-install patch script needed).
+> 👉 Download: [Releases · v1.1.0](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.0)
 >
-> 👉 Download: [Releases · v1.0.1](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.0.1)
+> Older builds (v1.0.0 / v1.0.1) are based on official 0.2.39 and are one generation behind — **not recommended**.
 
+**中文: [README.md](README.md)**
 
-> **Optimized build of the fnOS Video online extension** (飞牛影视在线扩展).
-> Based on upstream [**yujian0815/fnmedia-ext**](https://github.com/yujian0815/fnmedia-ext) **v0.2.39** (full build).
-> All upstream features are kept — only the playback path is optimized.
+> **FNmedia-ext *Turbo*** — an optimized rebuild of
+> [**yujian0815/fnmedia-ext**](https://github.com/yujian0815/fnmedia-ext) **v1.4.0** (full build).
+> All upstream features are kept; only measured bugs and slow paths are fixed.
 
-[![base](https://img.shields.io/badge/based%20on-fnmedia--ext%20v0.2.39-blue)](#-which-upstream-version-is-this-based-on)
+[![base](https://img.shields.io/badge/based%20on-fnmedia--ext%20v1.4.0-blue)](#which-upstream-version-is-this-based-on)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![platform](https://img.shields.io/badge/fnOS-%E2%89%A51.2.0-lightgrey)](#-install)
-
-**中文文档: [README.md](README.md)**
+[![platform](https://img.shields.io/badge/fnOS-%E2%89%A51.2.0-lightgrey)](#install)
 
 ---
 
 ## 🙏 Credits first
 
-99% of this project belongs to the original author **[yujian0815](https://github.com/yujian0815)** and the
-[**fnmedia-ext**](https://github.com/yujian0815/fnmedia-ext) project.
-
-The original work solves the hard part: it takes over the official fnOS Video entry point via an atomic
-Unix-socket rename — **fully reversible, without patching official binaries, nginx or the database** — and adds
-native search aggregation, four Douban chart libraries, four huge category libraries, m3u8/mp4 proxy playback,
-multi-line switching, playback history and in-app admin page.
-
-This repository only fixes a few spots on the playback path that make start-up slow, and quantifies the
-difference. **Please star the original repository first** — it deserves it.
+99% of the work belongs to the original author **[yujian0815](https://github.com/yujian0815)** and
+[**fnmedia-ext**](https://github.com/yujian0815/fnmedia-ext), which does the hard part: reversible
+takeover of the fnOS media socket with an atomic rename, native search aggregation, Douban chart
+libraries, huge catalog libraries, HLS/MP4 proxying, multi-line switching, resume history and an
+in-app admin page. This repository only fixes what actually breaks or stalls in daily use, with
+before/after numbers.
 
 - Upstream: <https://github.com/yujian0815/fnmedia-ext>
-- License: MIT © 2026 yujian0815 (this repo is also MIT, original notice retained — see [LICENSE](LICENSE))
-
-## 📌 Which upstream version is this based on
-
-| Item | Value |
-|---|---|
-| **Upstream base** | **v0.2.39** (full build) |
-| This release | **v1.0.0** |
-| fnOS Video (trim.media) | 0.9.8-1 (tested) |
-| fnOS | ≥ 1.2.0 (tested on 1.2.0800) |
-| Arch | all (pure Python, venv created on install) |
-
-### 🔍 Verifiable
-
-| Check | Result |
-|---|---|
-| Upstream tag | v0.2.39 (commit d782c58), released 2026-10-31T07:34:43Z |
-| Local repo/VERSION | 0.2.39 |
-| File-by-file diff vs upstream v0.2.39 source | **46 / 56 files byte-identical** |
-| The 10 differing files | this repo's patches (proxy/app.py, proxy/supervise.py), the earlier fix patch (proxy/store.py, proxy/providers.py), and full-build vs public-source differences (features.py, admin_ui.py, tvbox.py, config.py, requirements.txt, CHANGELOG.md) |
-
-> If the App Center shows 0.2.33, that is the version of the **originally installed FPK**. The app ships a
-> built-in updater that replaces the code under repo/ but does not rewrite the App Center manifest, so the
-> number stays behind. Always check repo/VERSION for the real version.
-
-> Upstream also publishes full (116.9 MB, with non-public modules) and standard (0.8 MB) packages; the test
-> machine runs the full one, hence wasmtime in requirements.txt and DDUO/CATVOD = True in features.py —
-> which is exactly why this Release only ships the **public build** (stripped).
-
-> Note: upstream is now at v0.2.67. We checked it — **supervise.py still hard-codes the 16 s wait window and
-> hls_seg still buffers the whole segment** before responding, so the problems this repo fixes still exist
-> in the latest version; the optimizations here were developed and validated on v0.2.39.
-
-## 📊 Results
-
-Same NAS, same title, same source host, before vs after:
-
-| Metric | Upstream v0.2.39 | Turbo v1.0.0 | Change |
-|---|---|---|---|
-| Time to start playback (13-line title) | **11.67 s** | **2.93 s** (first) / **2.34 s** (replay) | **-75%** |
-| Segment time-to-first-byte | 1.5 ~ 55 s (= full segment download) | **0.09 ~ 0.70 s** | 10–50× faster |
-| Line selection basis | first-byte latency only | latency + **measured throughput** | avoids 60 KB/s lines |
-| Throughput of the chosen line | 55 ~ 70 KB/s (old logic picked it) | **592 KB/s** (new logic picks it) | 8–10× |
-| DNS for source domains | cold lookup 5.0 ~ 5.2 s | cache hit **0.04 ~ 0.12 s** | 50× faster |
-| Watchdog staging-socket wait | hard-coded 16 s | configurable **180 s** | fixes "starts then stops" |
-| First open of a chart title (detail) | skeleton: size 0 / path 加载中 | real info, wait 0.12s → 2.5s | usable |
-| First play of a chart title | 5.8~9.3 s, often times out | **0.02~0.03 s** (list prewarm) | instant |
-
-![startup](assets/bench-startup.png)
-![ttfb](assets/bench-ttfb.png)
-![line speed](assets/bench-line-speed.png)
-![dns](assets/bench-dns.png)
-
-> Method, environment and raw samples: [docs/BENCHMARK.md](docs/BENCHMARK.md). All numbers are measured on
-> real hardware, not estimates. Absolute values vary with network and source-site conditions; the relative
-> improvement is stable.
-
-## 🔧 What changed (6 items)
-
-### 1. Streaming segment relay (biggest win)
-Upstream `hls_seg` does `body = r.content` — it downloads the **whole segment** before replying, so the
-player's time-to-first-byte equals the full download time. Now bytes are relayed as they arrive; it falls
-back to full buffering in three cases (upstream 4xx/5xx, PNG-wrapped segments, content-encoding), i.e. the
-old behaviour is preserved for those.
-
-### 2. "First success wins" line race
-Upstream uses `asyncio.gather` and therefore waits for **every** candidate (or all timeouts). For a 13-line
-title that meant 11.67 s to start, of which only 0.8 s was the actual winner — the rest was waiting for
-candidates that were never going to win. Now: `FIRST_COMPLETED` + cancel the rest.
-
-### 3. Single-probe fast path for known-good lines
-Lines whose measured throughput is already known (≥ 200 KB/s) skip the parallel race entirely (racing six
-lines on a slow link just makes them fight for bandwidth).
-
-### 4. Throughput-aware line selection
-The old race compared first-byte latency only, so it kept picking lines that answer fast but **transfer
-slowly** (measured: 55~70 KB/s vs 592 KB/s on the same title, indistinguishable by latency). The proxy now
-records each line's real download speed while playing (EMA, **zero extra traffic**) and ranks candidates by
-it; unknown lines get a 150 KB/s prior so one bad measurement does not blacklist a line forever.
-
-### 5. In-process DNS cache
-Source domains use multi-level CNAMEs and glibc does not cache; 3 of 18 domains took 5.0~5.2 s on a cold
-lookup. Added a 600 s / 2048-entry cache around `socket.getaddrinfo` — **process-local only**, system
-`/etc/resolv.conf` untouched.
-
-### 6. Watchdog wait window + boot hardening
-The staging-socket wait was hard-coded to 80×0.2 s = 16 s, while startup must load `state/titles.json`
-(22.8 s for a 3000+ title library, 16 s of it building the episode index) — so it **always** timed out and
-the App Center showed "starts then stops". Now configurable via `FNMEDIA_STAGE_WAIT` (default 180 s).
-Also added `ExecStartPre` to the systemd unit to wait for the venv interpreter (203/EXEC at boot when the
-data volume is not mounted yet).
-
-### 7. Instant first click: faster chart/hot title resolution (4 changes)
-
-Chart and hot-library cards use virtual guids; the aggregated source search only starts when you open one.
-To keep the poster wall responsive, upstream waits just **0.12 s** in the detail endpoint and returns a
-skeleton ("no info, size 0, path = 加载中.m3u8"), while the play path waits on the same background task
-**without any timeout** — so the first play spins forever, and it only works after the search finishes.
-
-| Change | Detail |
-|---|---|
-| Two-phase resolution | search only fast CMS sources first (6 s budget), fall back to the full search (25 s) |
-| Detail wait 0.12 s → 2.5 s | first click shows real duration/overview/episodes (`FNMEDIA_CHART_DETAIL_WAIT`) |
-| Play wait capped at 12 s | no more endless spinner, a clear error instead (`FNMEDIA_CHART_PLAY_WAIT`) |
-| **Prewarm on list** | background-resolve the first 6 unbound cards (single-flight, max 2 concurrent) |
-
-Measured (open chart library → wait 8 s → click 3 titles):
-
-| Title | Detail | Playback preset |
-|---|---|---|
-| 黑球 | 4.31 s (already real data) | **0.03 s** |
-| 祝我生日快乐 | **0.02 s** | **0.02 s** |
-| 害群之马 | 0.02 s | 0.03 s |
-
-Before: skeleton detail (size 0, 加载中.m3u8) and preset taking **5.8 / 7.8 / 9.3 s**, often timing out.
-
-## 🚀 Install
-
-App Center → **Manual install** → pick `fnmedia-ext-turbo-1.0.0-public.fpk` → accept the disclaimer.
-
-- Internet access is required during install (`pip install fastapi uvicorn httpx` to build the venv).
-- The app id is the same as upstream (`fnmedia-ext`), so on a machine that already has it this is treated as
-an **upgrade**; `state/` (title cache, playback history, source config) is backed up and restored.
-- A full uninstall/reinstall recreates the directory — back up
-  `/vol1/@appcenter/fnmedia-ext/repo/state/` before doing that.
-
-## ⚠️ Notes & disclaimer
-
-- Like upstream, this repository **does not provide, bundle or distribute any media, source-site addresses or
-  playback links**. All online content comes from third-party endpoints the user configures, and users are
-  responsible for verifying legality.
-- This is a **community modification, not an official release by the original author**. Report upstream bugs to
-  the [original repo](https://github.com/yujian0815/fnmedia-ext); only the six optimizations above are in scope here.
-- Upstream ships a public build and a full build; this repo's release is the **public build** (non-public
-  modules stripped by upstream's own `public_strip.py`).
-- MIT License, original copyright notice retained.
-
-## 📁 Layout
-
-```
-assets/                   benchmark charts
-docs/BENCHMARK.md         method, environment, raw data
-RELEASE_NOTES_v1.0.0.md   release notes (incl. upstream base version)
-```
+- License: MIT © 2026 yujian0815 (this repo is MIT too, see [LICENSE](LICENSE))
+- If this helps you, **star the upstream project first**.
 
 ---
 
-**Thanks again to [yujian0815](https://github.com/yujian0815) and the fnmedia-ext project.**
+## Which upstream version is this based on?
+
+| Item | Value |
+|---|---|
+| **Base** | Official **v1.4.0** full build (released 2026-11-21, latest stable) |
+| This repo | **v1.1.0** |
+| Code version inside package (`repo/VERSION`) | `1.4.0` (tracks upstream base so the built-in updater never false-alarms) |
+| Features stripped? | **No** — identical `features` switches to the official full build |
+| Upstream beta | `v1.4.1-beta.1` exists (pre-release, release notes literally say “修复bug”). **Not followed**, see below |
+
+**Why not 1.4.1-beta.1?** It is a large diff versus 1.4.0 (`app.py` **+2003 / −177 lines, 60 hunks**)
+concentrated in XiaoYa multi-season lines (disabled by default) and the iOS MKV relay indexer
+(no iOS clients here). It also does **not** fix the season-card playback and search ordering issues
+fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
+
+### 🔍 Verifiable checksums
+
+| Check | Value |
+|---|---|
+| Official `fnmedia-ext-1.4.0-full.fpk` SHA-256 | `3bff3a5aa4920513b91acf8a53a5168abf6cb921904e8ad3ebfd672adb4c394c` |
+| This `fnmedia-ext-1.1.0-full.fpk` SHA-256 | `9ab6b6a0abc9ea9eaba0ff612c9085f37b2b58186d4323d309a3c97ac05823d5` |
+| Inner `app.tgz` MD5 | `1eaad12b589a3a82f9c5a5b37ca8294f` |
+| `repo/VERSION` inside package | `1.4.0` |
+| `repo/patches/` inside package | 11 idempotent patch scripts |
+
+---
+
+## 📊 Measured results (same fnOS box, same titles)
+
+| Scenario | Official 1.4.0 | Turbo v1.1.0 |
+|---|---|---|
+| First open of a title folder | 14.4 s / 5 lines | **2.1–3.5 s / 9 lines** |
+| `main.m3u8` (cold playlist) | 2.26–7.31 s | **0.01 s** (after detail-page pre-warm) |
+| First segment re-fetch | 1.4–7.1 s | **0.00–0.01 s** (pre-warm hit) |
+| Search latency | 2.5–4.7 s, exact title often pushed out of top 12 | **1.0–1.9 s, exact title first** |
+| Netdisk line while Quark is not logged in | waits 8.05 s then errors | **0.03 s** QR placeholder |
+| Season/episode “play” button | `play/info` → -6 “file not found” | **code 0, plays** |
+| Mid-roll ads | played | **skipped** (Modu 3239→3185 segments, 360 4814→4778, FFZY 18, Baofeng 27) |
+
+Full data and log excerpts: [`RELEASE_NOTES_v1.1.0.md`](RELEASE_NOTES_v1.1.0.md) (Chinese).
+
+---
+
+## 🔧 What was fixed (13 groups, baked into source)
+
+1. **Source availability** — five default CMS domains are DNS-poisoned / SNI-reset here
+   (`cj.ffzyapi.com`, `bfzyapi.com`, `cj.lziapi.com`, `xinlangapi.com`, `caiji.dyttzyapi.com`);
+   replaced with working mirrors (`api.ffzyapi.com`, `bfzy5.tv`, `lzizy2.com`, `dyttzy.tv` …) and
+   two new working sources (Hongniu, Modu). Defaults: 9 CMS + Dm84 + Tongxue = 11 sources enabled;
+   Guangsu/Huya disabled (Cloudflare 403).
+2. **“First open shows no sources, reopening works”** — empty aggregation was cached for 180 s
+   (now 20 s), full binding waited 25 s (now 6 s + background enrich), thin re-binds overwrote rich
+   ones (now merged by line count).
+3. **Startup speed** — compact playlist threshold widened, skip the redundant first-segment probe
+   when a fresh playlist already exists (that probe alone cost 2.6 s), netdisk single-round wait
+   30 s → 8 s, race candidates 6 → 4.
+4. **Segment pre-warm (new, biggest win)** — as soon as a playlist is built, the first three
+   segments are fetched in parallel into an in-memory cache; `/seg` serves them instantly,
+   in-flight requests are joined instead of duplicated, and the join gives up after 1.5 s so the
+   first frame is never dragged. Measured **0.00–0.01 s** for warmed segments (was 1.4–7.1 s).
+5. **Search relevance + speed** — upstream ordering had no relevance term, so fuzzy near-matches
+   from high-priority sources pushed the exact title out of the top 12. Relevance is now the first
+   sort key (exact > normalized-exact > prefix > contains > all-tokens), aggregation soft timeout
+   5.2 s → 3.2 s with early return (2.5–4.7 s → 1.0–1.9 s, and the “search stops working until you
+   leave the page” symptom disappears).
+6. **Season/episode play button “video file does not exist”** — the app sends four different
+   payload shapes; upstream only understood one. Now all four work: `fnmedia-line-season:` cards,
+   plain `season_guid(og,1)`, `item_guid`-only requests, and local-library episodes (resolved to a
+   media guid and replayed). Out-of-range episode indexes clamp inside the same line instead of
+   silently switching to a possibly slower/encrypted line.
+7. **Ad skipping** — relative ad URLs without host (Modu ads on `play.modujx17.com`) no longer
+   bypass rules; same-CDN short blocks are detected; TVBox rules, SCTE-35, dynamic DISCONTINUITY
+   scoring and SPS fingerprinting are kept.
+8. **Netdisk (PanSou / Quark)** — the virtual line used to treat the `pansou://manual` sentinel as a
+   real URL, fail, and silently switch source; now it is placeholder → kick → 302 (~0.5 s TTFB on a
+   9.44 GB 4K MKV), and with no account logged in it fails fast with a QR placeholder.
+9. **catvod runtime rebuilt with JDK17** — the upstream jar is JDK21 (class major 65) and fails on
+   the system JDK17 (`UnsupportedClassVersionError`), so Dm84 was dead. Rebuilt: 47 classes, major 61.
+10. **Defaults aligned with tested setup** — `line_fastest_max=4`, `pansou_enabled=true`,
+    `pansou_url=http://127.0.0.1:50080` (Quark only), `direct_play_enabled=true`, ad filter fully on.
+11. **Diagnostics (log only)** — any `HTTP 200` with business code ≠ 0 on play/stream/media/item is
+    logged as `api nonok …`; unresolved media targets as `media/range unresolved …`. Handy for
+    “file not found / playback failed” reports.
+12. **Patch scripts** — 11 idempotent scripts under `repo/patches/`, each auto-detects the install
+    directory, so every fix can be re-applied to any 1.4.0 installation.
+13. **Known limits** — ads burned into the transcoded video or same-host pre/post-roll without
+    segment boundaries cannot be detected; subtitles: upstream `subtitle/search|download` returns
+    `code:-5 Permission Error` for plugin virtual media (needs FileHash/TmdbId rows in `item_media`),
+    unchanged in this build.
+
+---
+
+## Install
+
+1. Download `fnmedia-ext-1.1.0-full.fpk` (~25 MB) from [Releases](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.0).
+2. fnOS **App Center → Manual install** → pick the `.fpk`.
+3. The plugin takes over the media entry automatically; open the fnOS media app to see the online
+   libraries and aggregated search.
+4. For the netdisk line: admin page → “网盘与小雅” → scan the QR code to log in to Quark.
+
+Verify (optional):
+
+```bash
+sha256sum fnmedia-ext-1.1.0-full.fpk
+# 9ab6b6a0abc9ea9eaba0ff612c9085f37b2b58186d4323d309a3c97ac05823d5
+```
+
+Uninstall from App Center; the takeover is reversible (the official socket is restored).
+
+---
+
+## Disclaimer
+
+- Not an official product; not affiliated with fnOS or the upstream author.
+- All online resources come from third-party public collection APIs; this project stores and
+  distributes no media content — it only adapts protocols and aggregates.
+- Use at your own risk and comply with local laws and each site's terms.
+
+---
+
+## Repository layout
+
+```
+.
+├── README.md / README.en.md          # docs (zh / en)
+├── CHANGELOG.md                      # changelog
+├── RELEASE_NOTES_v1.1.0.md           # release notes for this version (with measurements)
+├── RELEASE_NOTES_v1.0.1.md           # previous release notes
+├── assets/                           # screenshots
+└── docs/                             # extra docs
+```
+
+Packages and checksums: [Releases](https://github.com/cjm2004/fnmedia-ext-turbo/releases).
