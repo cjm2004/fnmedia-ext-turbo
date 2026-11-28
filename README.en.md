@@ -23,6 +23,22 @@
 
 ---
 
+---
+
+## 📸 At a glance (measured charts)
+
+| Startup chain | Segment pre-warm |
+|---|---|
+| ![startup](assets/v1.1.0-startup.png) | ![segments](assets/v1.1.0-segments.png) |
+| **First folder open 14.4s → 2.6s; playlist 5s → 0.01s; first segment 4.5s → 0.01s; netdisk 8.05s → 0.03s** | **JOJO ep.11: 3 segments needed to start 13.75s → 0.04s** |
+
+| Search | Per-source latency |
+|---|---|
+| ![search](assets/v1.1.0-search.png) | ![sources](assets/v1.1.0-sources.png) |
+| **2.5–4.7s → 1.0–1.9s; exact title first 0/5 → 5/5** | **10× spread across sources; line choice now uses measurements** |
+
+![ads](assets/v1.1.0-ads.png)
+
 ## 🙏 Credits first
 
 99% of the work belongs to the original author **[yujian0815](https://github.com/yujian0815)** and
@@ -67,19 +83,48 @@ fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
 
 ## 📊 Measured results (same fnOS box, same titles)
 
-| Scenario | Official 1.4.0 | Turbo v1.1.0 |
+| Scenario | Official 1.4.0 | Turbo v1.1.0 | Gain |
+|---|---|---|---|
+| First open of a title folder | 14.4 s / 5 lines | **2.6 s / 9 lines** | **5.5×** |
+| `main.m3u8` (cold playlist) | 2.26–7.31 s | **0.01 s** (after detail pre-warm) | **200×+** |
+| First segment | 1.4–7.1 s | **0.00–0.01 s** (pre-warm hit) | **100×+** |
+| 3 segments needed to start (slow CDN) | 13.75 s → timeout “playback failed” | **0.04 s** | **broken → instant** |
+| Search latency | 2.5–4.7 s | **1.0–1.9 s** | **2.5×** |
+| Exact title first (5 queries) | 0/5 | **5/5** | fixed |
+| Netdisk line with Quark not logged in | waits 8.05 s then errors | **0.03 s** QR placeholder | **270×** |
+| Season/episode play button | `play/info` -6 “file not found” | **code 0, plays** | fixed |
+| Mid-roll ads | played | **skipped** (Modu 3239→3185, 360 4814→4778, FFZY 18, Baofeng 27) | fixed |
+
+### Per-source measurements (playlist / first segment TTFB)
+
+| Source | `main.m3u8` | First segment TTFB | Status |
+|---|---|---|---|
+| 360 | 3.95 s | **0.13 s** | ✅ default (fastest first segment) |
+| Modu | **0.71 s** | 0.26 s | ✅ default (fastest playlist) |
+| Zuidapi (Max) | 3.65 s | 0.31 s | ✅ default (new in v1.1.0) |
+| Lzi (Quantum) | 2.82 s | 0.45 s | ✅ default |
+| Baidu | 3.16 s | 1.77 s | 🟡 usable, occasional timeouts |
+| DYTT | 5.10 s | 1.97 s | ✅ default |
+| Youku | 7.31 s | 2.23 s | ✅ default (slow playlist) |
+| FFZY | 5.04 s | 2.79 s | ✅ default |
+| Hongniu | 2.26 s | 4.67 s | ✅ default (AES-128, whole-segment decrypt) |
+| Heimuer / Wolong / Kuaikan / Tiankong / Maoyan / 1080 / Sony / Ruyi / Douban / Niuniu / Shandian / Wangwang | — | — | ❌ connect errors / bad JSON |
+| Guangsu / Huya / Jinying / Jisu | — | — | ❌ Cloudflare 403 |
+
+### Would-be issues vs official 1.4.0
+
+| Symptom | Official 1.4.0 | Turbo v1.1.0 |
 |---|---|---|
-| First open of a title folder | 14.4 s / 5 lines | **2.1–3.5 s / 9 lines** |
-| `main.m3u8` (cold playlist) | 2.26–7.31 s | **0.01 s** (after detail-page pre-warm) |
-| First segment re-fetch | 1.4–7.1 s | **0.00–0.01 s** (pre-warm hit) |
-| Search latency | 2.5–4.7 s, exact title often pushed out of top 12 | **1.0–1.9 s, exact title first** |
-| Netdisk line while Quark is not logged in | waits 8.05 s then errors | **0.03 s** QR placeholder |
-| Season/episode “play” button | `play/info` → -6 “file not found” | **code 0, plays** |
-| Mid-roll ads | played | **skipped** (Modu 3239→3185 segments, 360 4814→4778, FFZY 18, Baofeng 27) |
+| Some default sources “load no sources” | 5 domains blocked/poisoned | working mirrors, 11 sources enabled |
+| First folder open shows nothing until re-open | yes | fixed |
+| Startup takes seconds | yes | segment pre-warm + skip probe + narrower race |
+| Searching an exact title misses it | yes (fuzzy hits outrank it) | relevance-first sorting |
+| Search stops working until you leave the page | yes (slow response) | 2.5× faster aggregation |
+| Season/episode button “file does not exist” | yes (4 payload shapes, 1 supported) | all 4 supported |
+| Mid-roll ads | played | skipped |
+| Netdisk line misjudged as dead / waits when not logged in | yes | fixed |
+| Dm84 unavailable (JDK21 jar) | broken | rebuilt with JDK17 |
 
-Full data and log excerpts: [`RELEASE_NOTES_v1.1.0.md`](RELEASE_NOTES_v1.1.0.md) (Chinese).
-
----
 
 ## 🔧 What was fixed (13 groups, baked into source)
 
