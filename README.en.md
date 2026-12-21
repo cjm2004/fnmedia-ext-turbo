@@ -1,15 +1,8 @@
 # fnmedia-ext Turbo
 
-> ## ⚠️ Important: use **v1.1.0** (rebased on official **1.4.0** full build)
+> ## Latest: **v1.1.8** — [Download](https://github.com/cjm2004/fnmedia-ext-turbo/releases/latest)
 >
-> v1.1.0 moves the base from official **0.2.39** all the way to **1.4.0**, with 13 groups of
-> measured fixes baked into the source (netdisk line, first-open of title folders, segment
-> pre-warm, search relevance, season/episode play buttons, ad skipping, source domains …).
-> **Install and go — no patch scripts needed.**
->
-> 👉 Download: [Releases · v1.1.0](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.0)
->
-> Older builds (v1.0.0 / v1.0.1) are based on official 0.2.39 and are one generation behind — **not recommended**.
+> Choose the x86_64 or ARM64 FPK for your NAS. Third-party, unsigned build. It updates fnmedia-ext only, not official fnOS Media or your cloud mounts. Playback benchmarks below are historical.
 
 **中文: [README.md](README.md)**
 
@@ -57,7 +50,7 @@ before/after numbers.
 | Item | Value |
 |---|---|
 | **Base** | Official **v1.4.0** full build (released 2026-11-21, latest stable) |
-| This repo | **v1.1.0** |
+| This repo | **v1.1.8** |
 | Code version inside package (`repo/VERSION`) | `1.4.0` (tracks upstream base so the built-in updater never false-alarms) |
 | Features stripped? | **No** — identical `features` switches to the official full build |
 | Upstream beta | `v1.4.1-beta.1` exists (pre-release, release notes literally say “修复bug”). **Not followed**, see below |
@@ -175,20 +168,10 @@ fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
 
 ## Install
 
-1. Download `fnmedia-ext-1.1.0-full.fpk` (~25 MB) from [Releases](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.0).
-2. fnOS **App Center → Manual install** → pick the `.fpk`.
-3. The plugin takes over the media entry automatically; open the fnOS media app to see the online
-   libraries and aggregated search.
-4. For the netdisk line: admin page → “网盘与小雅” → scan the QR code to log in to Quark.
-
-Verify (optional):
-
-```bash
-sha256sum fnmedia-ext-1.1.0-full.fpk
-# 9ab6b6a0abc9ea9eaba0ff612c9085f37b2b58186d4323d309a3c97ac05823d5
-```
-
-Uninstall from App Center; the takeover is reversible (the official socket is restored).
+1. Download the matching x86_64 or ARM64 FPK and its `.sha256` from [v1.1.8](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.8).
+2. Verify with `sha256sum -c <package>.fpk.sha256`. The checksum is not a developer signature.
+3. Install through fnOS App Center. Official fnOS Media is required. If upgrading, back up extension data, uninstall the old version, install, and restore your data.
+4. If you already have v1.1.8, there is no need to reinstall just to switch to a GitHub download. ARM64 has not been tested on a device.
 
 ---
 
