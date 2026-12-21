@@ -2,6 +2,19 @@
 
 > 最新版本在最前。基线随官方：v1.0.x = 官方 0.2.39；**v1.1.x = 官方 1.4.0**。
 
+## v1.1.6 — 2026-12-21
+
+> **资产**：`fnmedia-ext-1.1.6-full.fpk`（25 MB）·
+> SHA-256 `7f74ab21230f1061c38349f4faf57927f338a4428e90c6ee41f4063e4561800e`
+> **基线**：官方 v1.4.0
+
+### p99 本地片首读预热（解决"手机只播十几秒"）
+- 现象：Android App 播本地 1080p ISO 原盘，`media/range` 首个请求 TTFB 8.0s，
+  ExoPlayer ~8s 读超时 → 起播失败，官方记录进度 ts=11；App 反复 stream/list 重试
+- 修复：`play/info`（详情页必调）拿到本地 media_guid 后后台预热前 6MB（180s/片 限频）
+- 实测：`local media prewarm: mg=16dc7919 bytes=6291456 in 6.9s`；预热后 6MB range 2.87s → 0.14s
+- 附带发现：官方把 3 个 ISO 都按 25.7GB m2t 流提供（与文件 45–62GB 不一致），4K mkv 正常
+
 ## v1.1.5 — 2026-12-21
 
 > **资产**：`fnmedia-ext-1.1.5-full.fpk`（25 MB）·
