@@ -1,8 +1,10 @@
 # fnmedia-ext Turbo
 
-> ## Latest: **v1.1.8** — [Download](https://github.com/cjm2004/fnmedia-ext-turbo/releases/latest)
+> ## Latest: **v1.1.9** — [Download](https://github.com/cjm2004/fnmedia-ext-turbo/releases/latest)
 >
 > Choose the x86_64 or ARM64 FPK for your NAS. Third-party, unsigned build. It updates fnmedia-ext only, not official fnOS Media or your cloud mounts. Playback benchmarks below are historical.
+>
+> **v1.1.9** fixes saving online playback progress into Continue Watching and removing stale online entries that showed a permission error. Official fnOS Media, cloud mounts and databases are not modified.
 
 **中文: [README.md](README.md)**
 
@@ -50,8 +52,8 @@ before/after numbers.
 | Item | Value |
 |---|---|
 | **Base** | Official **v1.4.0** full build (released 2026-11-21, latest stable) |
-| This repo | **v1.1.8** |
-| Code version inside package (`repo/VERSION`) | `1.4.0` (tracks upstream base so the built-in updater never false-alarms) |
+| This repo | **v1.1.9** |
+| Code version inside package (`repo/VERSION`) | `1.1.9` (Turbo version) |
 | Features stripped? | **No** — identical `features` switches to the official full build |
 | Upstream beta | `v1.4.1-beta.1` exists (pre-release, release notes literally say “修复bug”). **Not followed**, see below |
 
@@ -166,12 +168,18 @@ fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
 
 ---
 
+## v1.1.9 fixes
+
+- **Online progress reporting**: When the Android client reports a browse-folder ID (`fnmedia-line-folder:`) rather than the item actually playing, the extension resolves the real movie/episode through the request's media/video ID and verifies it belongs to that folder. Progress is then saved under the authenticated account, never from the request body's `user_guid`.
+- **Deleting stale Continue Watching entries**: Online entries present in the current account's history can be removed by the extension even after the volatile online index has evicted them. They are no longer forwarded to official fnOS Media, which returned `-5 Permission Error`. Unknown entries or unresolved accounts still go upstream; mixed online/local batches return a clear error instead of silently dropping entries.
+- No changes to official fnOS Media, cloud mounts, playback lines or databases; previously failed progress reports are not back-filled and history is not bulk-cleaned.
+
 ## Install
 
-1. Download the matching x86_64 or ARM64 FPK and its `.sha256` from [v1.1.8](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.8).
+1. Download the matching x86_64 or ARM64 FPK and its `.sha256` from [v1.1.9](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.9).
 2. Verify with `sha256sum -c <package>.fpk.sha256`. The checksum is not a developer signature.
 3. Install through fnOS App Center. Official fnOS Media is required. If upgrading, back up extension data, uninstall the old version, install, and restore your data.
-4. If you already have v1.1.8, there is no need to reinstall just to switch to a GitHub download. ARM64 has not been tested on a device.
+4. If you already have v1.1.9, there is no need to reinstall just to switch to a GitHub download. ARM64 has not been tested on a device.
 
 ---
 
