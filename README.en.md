@@ -1,10 +1,10 @@
 # fnmedia-ext Turbo
 
-> ## Latest: **v1.1.9** — [Download](https://github.com/cjm2004/fnmedia-ext-turbo/releases/latest)
+> ## Latest: **v1.1.10** — [Download](https://github.com/cjm2004/fnmedia-ext-turbo/releases/latest)
 >
 > Choose the x86_64 or ARM64 FPK for your NAS. Third-party, unsigned build. It updates fnmedia-ext only, not official fnOS Media or your cloud mounts. Playback benchmarks below are historical.
 >
-> **v1.1.9** fixes saving online playback progress into Continue Watching and removing stale online entries that showed a permission error. Official fnOS Media, cloud mounts and databases are not modified.
+> **v1.1.10** fixes search results being cut off by unrelated providers and some online covers failing to load. Official fnOS Media, cloud mounts and databases are not modified.
 
 **中文: [README.md](README.md)**
 
@@ -52,8 +52,8 @@ before/after numbers.
 | Item | Value |
 |---|---|
 | **Base** | Official **v1.4.0** full build (released 2026-11-21, latest stable) |
-| This repo | **v1.1.9** |
-| Code version inside package (`repo/VERSION`) | `1.1.9` (Turbo version) |
+| This repo | **v1.1.10** |
+| Code version inside package (`repo/VERSION`) | `1.1.10` (Turbo version) |
 | Features stripped? | **No** — identical `features` switches to the official full build |
 | Upstream beta | `v1.4.1-beta.1` exists (pre-release, release notes literally say “修复bug”). **Not followed**, see below |
 
@@ -168,6 +168,12 @@ fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
 
 ---
 
+## v1.1.10 fixes
+
+- **Search**: unrelated provider results no longer cut off or crowd out real matches; relevant matches are ranked first.
+- **Online covers**: fixed some covers failing to load due to an unreachable image host; added a reachable mirror and stopped caching failed placeholders for a long time.
+- Official fnOS Media, cloud mounts, playback lines and databases are not modified. See [release notes](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.10).
+
 ## v1.1.9 fixes
 
 - **Online progress reporting**: When the Android client reports a browse-folder ID (`fnmedia-line-folder:`) rather than the item actually playing, the extension resolves the real movie/episode through the request's media/video ID and verifies it belongs to that folder. Progress is then saved under the authenticated account, never from the request body's `user_guid`.
@@ -176,10 +182,10 @@ fixed here. Turbo will move to **v1.2.0** once 1.4.1 is released as stable.
 
 ## Install
 
-1. Download the matching x86_64 or ARM64 FPK and its `.sha256` from [v1.1.9](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.9).
+1. Download the matching x86_64 or ARM64 FPK and its `.sha256` from [v1.1.10](https://github.com/cjm2004/fnmedia-ext-turbo/releases/tag/v1.1.10).
 2. Verify with `sha256sum -c <package>.fpk.sha256`. The checksum is not a developer signature.
 3. Install through fnOS App Center. Official fnOS Media is required. If upgrading, back up extension data, uninstall the old version, install, and restore your data.
-4. If you already have v1.1.9, there is no need to reinstall just to switch to a GitHub download. ARM64 has not been tested on a device.
+4. If you already have v1.1.10, there is no need to reinstall just to switch to a GitHub download. ARM64 has not been tested on a device.
 
 ---
 
